@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>KIRANA main MONOPOLI</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --pink:#ff69b4; --purple:#9b59b6; --blue:#3498db; --green:#2ecc71;
+  --yellow:#f1c40f; --orange:#e67e22; --red:#e74c3c; --gold:#ffd700;
+  --bg1:#ffd1e8; --bg2:#c8b6ff; --bg3:#a0e7ff;
+  --panel-bg:rgba(255,255,255,0.92); --text:#3d2b56;
+  --board-bg:#fef6ff; --cell-border:#8e44ad;
+}
+body[data-theme="rainbow"] { --bg1:#ff9a9e; --bg2:#a1c4fd; --bg3:#fbc2eb; --pink:#ff6b9d; }
+body[data-theme="galaxy"] { --bg1:#1a1a2e; --bg2:#16213e; --bg3:#0f3460; --text:#e0e0ff; --panel-bg:rgba(30,30,60,0.95); --board-bg:#1e2a4a; --cell-border:#4a5f9e; }
+body[data-theme="neon"] { --bg1:#0f0f1e; --bg2:#1a0b2e; --bg3:#2d1b4e; --text:#00ffcc; --pink:#ff00ff; --purple:#9d00ff; --panel-bg:rgba(20,10,40,0.95); --board-bg:#0a0a1a; --cell-border:#ff00ff; }
+body[data-theme="forest"] { --bg1:#a8e6cf; --bg2:#dcedc1; --bg3:#ffd3b6; --pink:#66bb6a; --purple:#388e3c; }
+body[data-theme="city"] { --bg1:#cfd9df; --bg2:#e2ebf0; --bg3:#b8c6db; --pink:#546e7a; --purple:#455a64; }
+body[data-theme="beach"] { --bg1:#a1c4fd; --bg2:#c2e9fb; --bg3:#fbc2eb; --pink:#00acc1; --purple:#00838f; }
+body[data-theme="candy"] { --bg1:#ffd6e0; --bg2:#c1f0f6; --bg3:#fff5ba; --pink:#ff6f91; --purple:#845ec2; }
+body[data-theme="dark"] { --bg1:#1e1e2f; --bg2:#2a2a40; --bg3:#16161f; --text:#e0e0e0; --panel-bg:rgba(40,40,60,0.95); --board-bg:#22223a; --cell-border:#555; }
+body[data-theme="gold"] { --bg1:#ffd700; --bg2:#ffb300; --bg3:#ff8f00; --text:#4a3000; --pink:#d4af37; --purple:#b8860b; }
+html,body { width:100%; height:100%; overflow:hidden; font-family:'Segoe UI',Tahoma,sans-serif; color:var(--text); }
+#app { width:100vw; height:100vh; position:relative; overflow:hidden; }
+.screen { position:absolute; inset:0; display:none; overflow:auto; }
+.screen.active { display:block; }
+#rotate-warning { display:none; position:fixed; inset:0; background:linear-gradient(135deg,#ff69b4,#9b59b6); z-index:9999; flex-direction:column; align-items:center; justify-content:center; color:#fff; text-align:center; padding:20px; }
+#rotate-warning .rotate-icon { font-size:80px; animation:rotateHint 2s infinite; }
+@keyframes rotateHint { 0%,100%{transform:rotate(0)} 50%{transform:rotate(90deg)} }
+@media (orientation:portrait) and (max-width:900px) { #rotate-warning { display:flex; } #app { display:none; } }
+#main-menu { background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3)); background-size:400% 400%; animation:bgShift 15s ease infinite; }
+@keyframes bgShift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+.menu-bg { position:absolute; inset:0; background:radial-gradient(circle at 20% 30%,rgba(255,255,255,0.4),transparent 40%),radial-gradient(circle at 80% 70%,rgba(255,255,255,0.3),transparent 40%); pointer-events:none; }
+.menu-content { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+.logo-wrap { text-align:center; margin-bottom:20px; }
+.mascot { font-size:70px; animation:bounce 2s infinite; filter:drop-shadow(0 6px 12px rgba(0,0,0,0.3)); }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-15px)} }
+.game-title { display:flex; flex-direction:column; line-height:1.1; margin:10px 0; }
+.title-kirana { font-size:36px; font-weight:900; color:#fff; text-shadow:3px 3px 0 #ff1493; letter-spacing:4px; }
+.title-main { font-size:26px; font-weight:700; color:var(--gold); text-shadow:2px 2px 0 #b8860b; }
+.title-mono { font-size:44px; font-weight:900; background:linear-gradient(45deg,#ff1493,#9b59b6,#3498db,#2ecc71,#f1c40f,#e67e22,#e74c3c); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:3px; }
+.tagline { color:#fff; font-size:14px; text-shadow:1px 1px 4px rgba(0,0,0,0.4); margin-top:8px; }.menu-buttons { display:flex; flex-direction:column; gap:10px; width:min(90%,360px); }
+.btn { padding:14px 24px; border:none; border-radius:16px; font-size:15px; font-weight:800; cursor:pointer; color:#fff; box-shadow:0 5px 0 rgba(0,0,0,0.2); transition:all 0.15s; }
+.btn:hover { transform:translateY(-2px); }
+.btn:active { transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,0.2); }
+.btn-primary { background:linear-gradient(135deg,#ff1493,#ff69b4); }
+.btn-info { background:linear-gradient(135deg,#3498db,#2980b9); }
+.btn-purple { background:linear-gradient(135deg,#9b59b6,#8e44ad); }
+.btn-green { background:linear-gradient(135deg,#2ecc71,#27ae60); }
+.btn-yellow { background:linear-gradient(135deg,#f1c40f,#f39c12); color:#4a3000; }
+.btn-orange { background:linear-gradient(135deg,#e67e22,#d35400); }
+.btn-blue { background:linear-gradient(135deg,#3498db,#1abc9c); }
+.btn-large { font-size:18px; padding:16px 40px; }
+.credit { margin-top:20px; color:#fff; font-size:12px; }
+.panel-header { display:flex; align-items:center; gap:15px; padding:12px 20px; background:linear-gradient(135deg,var(--pink),var(--purple)); color:#fff; }
+.panel-header h2 { font-size:20px; }
+.btn-back { background:rgba(255,255,255,0.25); border:none; color:#fff; padding:8px 16px; border-radius:10px; font-weight:700; cursor:pointer; font-size:14px; }
+#setup-screen { background:linear-gradient(135deg,var(--bg1),var(--bg2)); }
+.setup-content { display:flex; gap:20px; padding:15px; min-height:calc(100vh - 130px); }
+.setup-left { flex:1; background:var(--panel-bg); border-radius:16px; padding:15px; box-shadow:0 6px 20px rgba(0,0,0,0.12); overflow:auto; }
+.setup-right { flex:1.3; background:var(--panel-bg); border-radius:16px; padding:15px; box-shadow:0 6px 20px rgba(0,0,0,0.12); overflow:auto; }
+.setup-left h3, .setup-right h3 { font-size:14px; margin:10px 0 8px; color:var(--purple); font-weight:800; }
+.player-count-selector { display:flex; gap:8px; margin-bottom:10px; }
+.count-btn { flex:1; padding:12px; border-radius:12px; border:2px solid var(--purple); background:#fff; color:var(--purple); font-weight:800; font-size:16px; cursor:pointer; }
+.count-btn.active { background:var(--purple); color:#fff; transform:scale(1.05); }
+.mode-selector, .difficulty-selector { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.mode-btn, .diff-btn { padding:9px; border-radius:10px; border:2px solid var(--blue); background:#fff; color:var(--blue); font-weight:700; font-size:11px; cursor:pointer; }
+.mode-btn.active, .diff-btn.active { background:var(--blue); color:#fff; }
+.setup-footer { padding:12px; text-align:center; background:var(--panel-bg); }
+.player-setup-card { background:linear-gradient(135deg,#fff,#f8f0ff); border-radius:12px; padding:10px; margin-bottom:10px; border-left:5px solid var(--pink); }
+.player-setup-card .row { display:flex; gap:8px; align-items:center; margin-bottom:6px; }
+.player-setup-card input[type=text] { flex:1; padding:8px 12px; border:2px solid #ddd; border-radius:8px; font-size:13px; outline:none; font-weight:700; }
+.avatar-picker { display:flex; gap:4px; }
+.avatar-opt { width:32px; height:32px; border-radius:50%; border:2px solid #ddd; background:#fff; cursor:pointer; font-size:18px; display:flex; align-items:center; justify-content:center; }
+.avatar-opt.active { border-color:var(--pink); background:#ffe6f2; transform:scale(1.15); }
+.color-picker { display:flex; gap:4px; margin-left:auto; }
+.color-opt { width:22px; height:22px; border-radius:50%; border:2px solid #fff; cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,0.2); }
+.color-opt.active { transform:scale(1.3); box-shadow:0 0 0 2px var(--purple); }
+.ai-label { background:var(--orange); color:#fff; font-size:10px; padding:2px 8px; border-radius:8px; font-weight:800; }#game-screen { background:linear-gradient(135deg,var(--bg2),var(--bg3)); }
+.game-layout { display:flex; width:100%; height:100vh; gap:8px; padding:8px; }
+.panel-left { width:210px; background:var(--panel-bg); border-radius:14px; padding:8px; overflow-y:auto; flex-shrink:0; }
+.panel-right { width:230px; background:var(--panel-bg); border-radius:14px; padding:8px; display:flex; flex-direction:column; gap:6px; flex-shrink:0; overflow-y:auto; }
+.board-wrap { flex:1; display:flex; align-items:center; justify-content:center; min-width:0; }
+.board { position:relative; background:var(--board-bg); border-radius:14px; box-shadow:0 8px 30px rgba(0,0,0,0.25),inset 0 0 0 3px var(--cell-border); aspect-ratio:1/1; max-width:100%; max-height:100%; }
+.board-cell { position:absolute; border:1px solid var(--cell-border); background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:7px; padding:1px; text-align:center; overflow:hidden; cursor:pointer; }
+.board-cell .cell-name { font-weight:800; line-height:1.05; font-size:7px; }
+.board-cell .cell-price { font-size:6px; color:#666; margin-top:1px; }
+.board-cell .color-bar { position:absolute; }
+.board-cell .owner-dot { position:absolute; width:10px; height:10px; border-radius:50%; border:2px solid #fff; }
+.board-cell .cell-houses { position:absolute; font-size:9px; }
+.board-cell.corner { font-size:9px; font-weight:900; }
+.board-cell.special { background:linear-gradient(135deg,#fef9e7,#fdebd0); }
+.board-center { position:absolute; display:flex; align-items:center; justify-content:center; flex-direction:column; pointer-events:none; }
+.board-center .center-logo { font-size:20px; font-weight:900; color:var(--pink); text-align:center; line-height:1; opacity:0.35; }
+.pawn { position:absolute; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; transition:all 0.28s; z-index:100; box-shadow:0 3px 6px rgba(0,0,0,0.3); border:2px solid #fff; pointer-events:none; }
+.player-card { background:linear-gradient(135deg,#fff,#f0f8ff); border-radius:10px; padding:7px; margin-bottom:6px; border-left:4px solid var(--pink); cursor:pointer; }
+.player-card.active { box-shadow:0 0 0 2px var(--gold); transform:scale(1.02); }
+.player-card.bankrupt { opacity:0.45; filter:grayscale(0.7); }
+.pc-header { display:flex; align-items:center; gap:5px; margin-bottom:3px; }
+.pc-avatar { font-size:18px; }
+.pc-name { font-weight:800; font-size:11px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pc-money { font-weight:900; font-size:11px; color:#27ae60; }
+.pc-stats { font-size:9px; color:#666; display:flex; gap:6px; flex-wrap:wrap; }
+.pc-props { font-size:8px; display:flex; gap:2px; flex-wrap:wrap; margin-top:3px; }
+.pc-prop-chip { width:8px; height:8px; border-radius:2px; }
+.dice-area { text-align:center; }
+.dice-box { display:flex; gap:8px; justify-content:center; margin-bottom:8px; }
+.dice { width:42px; height:42px; background:linear-gradient(135deg,#fff,#e8e8e8); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:0 4px 0 #bbb; }
+.dice.rolling { animation:diceRoll 0.6s infinite; }
+@keyframes diceRoll { 0%{transform:rotate(0) scale(1)} 25%{transform:rotate(90deg) scale(1.15)} 50%{transform:rotate(180deg) scale(0.95)} 75%{transform:rotate(270deg) scale(1.1)} 100%{transform:rotate(360deg) scale(1)} }
+.turn-indicator { background:linear-gradient(135deg,var(--purple),var(--pink)); color:#fff; padding:5px 10px; border-radius:10px; font-weight:800; font-size:11px; margin-bottom:6px; text-align:center; }
+.btn-roll { width:100%; padding:12px; font-size:14px; background:linear-gradient(135deg,#e74c3c,#c0392b); }
+.btn-roll:disabled { background:#aaa; cursor:not-allowed; opacity:0.6; }
+.log-area { flex:1; background:#fff; border-radius:10px; padding:6px; overflow-y:auto; min-height:60px; border:1px solid #eee; }
+.log-area h4 { font-size:10px; color:var(--purple); margin-bottom:3px; }
+#game-log { font-size:9px; line-height:1.4; }
+.log-entry { padding:2px 0; border-bottom:1px solid #f0f0f0; }
+.game-buttons { display:flex; gap:4px; }
+.btn-small { flex:1; padding:6px; font-size:10px; border-radius:8px; border:none; background:var(--blue); color:#fff; font-weight:700; cursor:pointer; }
+.modal { position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center; z-index:1000; padding:20px; }
+.modal.active { display:flex; }
+.modal-content { background:#fff; border-radius:20px; padding:20px; max-width:500px; width:100%; max-height:85vh; overflow-y:auto; box-shadow:0 20px 50px rgba(0,0,0,0.4); }
+.modal-content h2 { color:var(--purple); margin-bottom:10px; font-size:18px; }
+.modal-content p { font-size:13px; line-height:1.5; margin-bottom:8px; }
+.modal-actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.modal-actions .btn { flex:1; padding:10px; font-size:13px; min-width:100px; }
+.property-card-modal { max-width:340px; }
+.prop-card { border-radius:14px; overflow:hidden; }
+.prop-card-header { padding:12px; color:#fff; text-align:center; font-weight:900; font-size:15px; }
+.prop-card-body { padding:12px; background:#f9f9f9; }
+.prop-row { display:flex; justify-content:space-between; padding:4px 0; font-size:12px; border-bottom:1px solid #eee; }
+.prop-row .lbl { color:#666; }
+.prop-row .val { font-weight:800; color:#333; }
+.game-card { border-radius:16px; padding:20px; text-align:center; color:#fff; }
+.game-card.chance { background:linear-gradient(135deg,#f39c12,#e67e22); }
+.game-card.community { background:linear-gradient(135deg,#3498db,#2980b9); }
+.game-card .card-icon { font-size:50px; margin-bottom:10px; }
+.game-card .card-text { font-size:15px; font-weight:700; line-height:1.4; }
+.winner-modal { text-align:center; }
+.winner-modal .trophy { font-size:80px; }
+.winner-modal h1 { color:var(--gold); font-size:26px; margin:10px 0; }
+.stat-row { display:flex; justify-content:space-between; padding:6px 10px; background:#f8f0ff; border-radius:8px; margin-bottom:5px; font-size:13px; }
+.stat-row .stat-label { color:#666; }
+.stat-row .stat-value { font-weight:800; color:var(--purple); }
+.theme-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.theme-btn { padding:14px; border-radius:12px; border:2px solid #ddd; cursor:pointer; font-weight:800; font-size:12px; color:#fff; text-shadow:1px 1px 2px rgba(0,0,0,0.4); }
+.theme-btn.active { border-color:var(--purple); transform:scale(1.03); }
+.money-pop { position:fixed; font-size:16px; font-weight:900; z-index:5000; pointer-events:none; animation:moneyFloat 1.2s ease-out forwards; }
+@keyframes moneyFloat { 0%{opacity:1; transform:translateY(0)} 100%{opacity:0; transform:translateY(-60px) scale(1.4)} }
+</style>
+</head>
+<body><div id="rotate-warning">
+  <div class="rotate-icon">📱↻</div>
+  <h2>Putar Perangkat ke Mode Landscape</h2>
+  <p>Game ini dirancang untuk layar mendatar</p>
+</div>
+<div id="app">
+<div id="main-menu" class="screen active">
+  <div class="menu-bg"></div>
+  <div class="menu-content">
+    <div class="logo-wrap">
+      <div class="mascot">👧</div>
+      <h1 class="game-title">
+        <span class="title-kirana">KIRANA</span>
+        <span class="title-main">main</span>
+        <span class="title-mono">MONOPOLI</span>
+      </h1>
+      <p class="tagline">🎲 Seru, Ceria, Edukatif 🎲</p>
+    </div>
+    <div class="menu-buttons">
+      <button class="btn btn-primary" onclick="Game.showSetup()">▶ MULAI BERMAIN</button>
+      <button class="btn btn-info" id="btn-continue" onclick="Game.continueGame()" style="display:none">🔄 LANJUTKAN PERMAINAN</button>
+      <button class="btn btn-purple" onclick="Game.showStats()">📊 STATISTIK</button>
+      <button class="btn btn-green" onclick="Game.showThemes()">🎨 PILIH TEMA</button>
+      <button class="btn btn-yellow" onclick="Game.showGuide()">📖 PANDUAN</button>
+      <button class="btn btn-orange" onclick="Game.showSettings()">⚙ PENGATURAN</button>
+      <button class="btn btn-blue" onclick="Game.showAbout()">ℹ INFORMASI</button>
+    </div>
+    <p class="credit">Dibuat oleh <b>KIRANA CANTIK</b> • v1.0.0</p>
+  </div>
+</div>
+<div id="setup-screen" class="screen">
+  <div class="panel-header">
+    <button class="btn-back" onclick="Game.showMenu()">← Kembali</button>
+    <h2>Setup Permainan</h2>
+  </div>
+  <div class="setup-content">
+    <div class="setup-left">
+      <h3>Jumlah Pemain</h3>
+      <div class="player-count-selector" id="player-count-selector">
+        <button class="count-btn active" data-count="2">2</button>
+        <button class="count-btn" data-count="3">3</button>
+        <button class="count-btn" data-count="4">4</button>
+      </div>
+      <h3>Mode Permainan</h3>
+      <div class="mode-selector" id="mode-selector">
+        <button class="mode-btn active" data-mode="classic">🏛 Klasik</button>
+        <button class="mode-btn" data-mode="fast">⚡ Cepat</button>
+        <button class="mode-btn" data-mode="family">👨‍👩‍👧 Keluarga</button>
+        <button class="mode-btn" data-mode="challenge">🔥 Tantangan</button>
+        <button class="mode-btn" data-mode="computer">🤖 Lawan Komputer</button>
+        <button class="mode-btn" data-mode="free">🎯 Bebas</button>
+      </div>
+      <div class="ai-difficulty" id="ai-difficulty" style="display:none">
+        <h3>Tingkat Kesulitan AI</h3>
+        <div class="difficulty-selector">
+          <button class="diff-btn" data-diff="easy">😊 Mudah</button>
+          <button class="diff-btn active" data-diff="normal">🙂 Normal</button>
+          <button class="diff-btn" data-diff="hard">😎 Sulit</button>
+          <button class="diff-btn" data-diff="expert">🤯 Ahli</button>
+        </div>
+      </div>
+    </div>
+    <div class="setup-right">
+      <h3>Data Pemain</h3>
+      <div id="player-setup-list"></div>
+    </div>
+  </div>
+  <div class="setup-footer">
+    <button class="btn btn-primary btn-large" onclick="Game.startGame()">🎮 MULAI PERMAINAN</button>
+  </div>
+</div><div id="game-screen" class="screen">
+  <div class="game-layout">
+    <div class="panel-left"><div id="players-list"></div></div>
+    <div class="board-wrap"><div id="board" class="board"></div></div>
+    <div class="panel-right">
+      <div class="dice-area">
+        <div class="dice-box">
+          <div id="dice1" class="dice">⚀</div>
+          <div id="dice2" class="dice">⚀</div>
+        </div>
+        <div id="turn-indicator" class="turn-indicator">Giliran: -</div>
+        <button id="btn-roll" class="btn btn-roll" onclick="Game.rollDice()">🎲 LEMPAR DADU</button>
+      </div>
+      <div id="action-panel" class="action-panel"></div>
+      <div class="log-area">
+        <h4>📜 Log Permainan</h4>
+        <div id="game-log"></div>
+      </div>
+      <div class="game-buttons">
+        <button class="btn-small" onclick="Game.saveGame()">💾 Simpan</button>
+        <button class="btn-small" onclick="Game.showMenu()">🏠 Menu</button>
+        <button class="btn-small" onclick="Game.toggleFullscreen()">⛶ Fullscreen</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="modal" class="modal"><div class="modal-content"><div id="modal-body"></div></div></div>
+<div id="property-modal" class="modal"><div class="modal-content property-card-modal"><div id="property-modal-body"></div></div></div>
+</div>
+<script>
+const GameData = {
+  board: [
+    { type:'go', name:'MULAI', color:'#e74c3c' },
+    { type:'property', name:'Jakarta', color:'#8e44ad', price:600000, rent:[30000,60000,180000,500000,750000,950000], houseCost:300000, mortgage:300000 },
+    { type:'community', name:'Dana Umum', color:'#3498db' },
+    { type:'property', name:'Bandung', color:'#8e44ad', price:600000, rent:[30000,60000,180000,500000,750000,950000], houseCost:300000, mortgage:300000 },
+    { type:'tax', name:'Pajak Penghasilan', amount:2000000 },
+    { type:'station', name:'Stasiun Jakarta', color:'#2c3e50', price:2000000, mortgage:1000000 },
+    { type:'property', name:'Surabaya', color:'#3498db', price:1000000, rent:[50000,100000,300000,750000,925000,1100000], houseCost:400000, mortgage:500000 },
+    { type:'chance', name:'Kesempatan', color:'#f39c12' },
+    { type:'property', name:'Medan', color:'#3498db', price:1000000, rent:[50000,100000,300000,750000,925000,1100000], houseCost:400000, mortgage:500000 },
+    { type:'property', name:'Semarang', color:'#3498db', price:1200000, rent:[60000,120000,360000,900000,1100000,1300000], houseCost:400000, mortgage:600000 },
+    { type:'jail_visit', name:'Kunjungan Penjara', color:'#7f8c8d' },
+    { type:'property', name:'Yogyakarta', color:'#e67e22', price:1400000, rent:[70000,140000,400000,1000000,1250000,1450000], houseCost:500000, mortgage:700000 },
+    { type:'utility', name:'PLN', color:'#f1c40f', price:1500000, mortgage:750000 },
+    { type:'property', name:'Bali', color:'#e67e22', price:1400000, rent:[70000,140000,400000,1000000,1250000,1450000], houseCost:500000, mortgage:700000 },
+    { type:'property', name:'Lombok', color:'#e67e22', price:1600000, rent:[80000,160000,450000,1100000,1400000,1600000], houseCost:500000, mortgage:800000 },
+    { type:'station', name:'Stasiun Surabaya', color:'#2c3e50', price:2000000, mortgage:1000000 },
+    { type:'property', name:'Makassar', color:'#e74c3c', price:1800000, rent:[90000,180000,500000,1250000,1550000,1800000], houseCost:600000, mortgage:900000 },
+    { type:'community', name:'Dana Umum', color:'#3498db' },
+    { type:'property', name:'Palembang', color:'#e74c3c', price:1800000, rent:[90000,180000,500000,1250000,1550000,1800000], houseCost:600000, mortgage:900000 },
+    { type:'property', name:'Balikpapan', color:'#e74c3c', price:2000000, rent:[100000,200000,550000,1350000,1700000,2000000], houseCost:600000, mortgage:1000000 },
+    { type:'free_parking', name:'Parkir Gratis', color:'#2ecc71' },    { type:'property', name:'Bogor', color:'#f1c40f', price:2200000, rent:[110000,220000,600000,1500000,1850000,2100000], houseCost:700000, mortgage:1100000 },
+    { type:'chance', name:'Kesempatan', color:'#f39c12' },
+    { type:'property', name:'Depok', color:'#f1c40f', price:2200000, rent:[110000,220000,600000,1500000,1850000,2100000], houseCost:700000, mortgage:1100000 },
+    { type:'property', name:'Tangerang', color:'#f1c40f', price:2400000, rent:[120000,240000,650000,1600000,2000000,2250000], houseCost:700000, mortgage:1200000 },
+    { type:'station', name:'Stasiun Medan', color:'#2c3e50', price:2000000, mortgage:1000000 },
+    { type:'property', name:'Bekasi', color:'#2ecc71', price:2600000, rent:[130000,260000,700000,1750000,2150000,2450000], houseCost:800000, mortgage:1300000 },
+    { type:'property', name:'Padang', color:'#2ecc71', price:2600000, rent:[130000,260000,700000,1750000,2150000,2450000], houseCost:800000, mortgage:1300000 },
+    { type:'utility', name:'PDAM', color:'#1abc9c', price:1500000, mortgage:750000 },
+    { type:'property', name:'Bandar Lampung', color:'#2ecc71', price:2800000, rent:[140000,280000,750000,1850000,2300000,2600000], houseCost:800000, mortgage:1400000 },
+    { type:'go_to_jail', name:'Masuk Penjara', color:'#c0392b' },
+    { type:'property', name:'Banjarmasin', color:'#e67e22', price:3000000, rent:[150000,300000,800000,2000000,2450000,2750000], houseCost:900000, mortgage:1500000 },
+    { type:'property', name:'Pontianak', color:'#e67e22', price:3000000, rent:[150000,300000,800000,2000000,2450000,2750000], houseCost:900000, mortgage:1500000 },
+    { type:'community', name:'Dana Umum', color:'#3498db' },
+    { type:'property', name:'Manado', color:'#e67e22', price:3200000, rent:[160000,320000,850000,2100000,2600000,2900000], houseCost:900000, mortgage:1600000 },
+    { type:'station', name:'Stasiun Yogyakarta', color:'#2c3e50', price:2000000, mortgage:1000000 },
+    { type:'chance', name:'Kesempatan', color:'#f39c12' },
+    { type:'property', name:'Surakarta', color:'#9b59b6', price:3500000, rent:[175000,350000,900000,2250000,2750000,3100000], houseCost:1000000, mortgage:1750000 },
+    { type:'tax', name:'Pajak Mewah', amount:3000000 },
+    { type:'property', name:'Denpasar', color:'#9b59b6', price:4000000, rent:[200000,400000,1000000,2500000,3100000,3500000], houseCost:1000000, mortgage:2000000 }
+  ],
+  chanceCards: [
+    { text:'Maju ke MULAI dan terima Rp 2.000.000', action:'move', target:0, collect:2000000 },
+    { text:'Maju ke Jakarta', action:'move', target:1 },
+    { text:'Maju ke Stasiun Jakarta', action:'move', target:5 },
+    { text:'Maju ke Surabaya', action:'move', target:6 },
+    { text:'Maju ke Yogyakarta', action:'move', target:11 },
+    { text:'Maju ke Bali', action:'move', target:13 },
+    { text:'Maju ke Makassar', action:'move', target:16 },
+    { text:'Maju ke Parkir Gratis', action:'move', target:20 },
+    { text:'Mundur 3 petak', action:'back', steps:3 },
+    { text:'Mundur 2 petak', action:'back', steps:2 },
+    { text:'Mendapat bonus Rp 1.000.000', action:'money', amount:1000000 },
+    { text:'Mendapat bonus Rp 2.000.000', action:'money', amount:2000000 },
+    { text:'Mendapat hadiah Rp 500.000', action:'money', amount:500000 },
+    { text:'Membayar denda Rp 500.000', action:'money', amount:-500000 },
+    { text:'Membayar denda Rp 1.000.000', action:'money', amount:-1000000 },
+    { text:'Masuk penjara!', action:'jail' },
+    { text:'Kartu bebas penjara - simpan', action:'get_out_jail' },
+    { text:'Biaya perbaikan rumah Rp 200.000/rumah', action:'repair', house:200000, hotel:500000 },
+    { text:'Menang undian Rp 1.500.000', action:'money', amount:1500000 },
+    { text:'Biaya dokter Rp 800.000', action:'money', amount:-800000 },
+    { text:'Maju ke Semarang', action:'move', target:9 },
+    { text:'Maju ke Medan', action:'move', target:8 },
+    { text:'Maju ke Bandung', action:'move', target:3 },
+    { text:'Maju ke Lombok', action:'move', target:14 },
+    { text:'Maju ke Palembang', action:'move', target:18 },
+    { text:'Maju ke Bogor', action:'move', target:21 },
+    { text:'Maju ke Depok', action:'move', target:23 },
+    { text:'Maju ke Bekasi', action:'move', target:26 },
+    { text:'Maju ke Padang', action:'move', target:27 },
+    { text:'Maju ke Banjarmasin', action:'move', target:31 }
+  ],
+  communityCards: [
+    { text:'Mendapat warisan Rp 2.000.000', action:'money', amount:2000000 },
+    { text:'Hadiah ulang tahun Rp 1.000.000', action:'money', amount:1000000 },
+    { text:'Biaya sekolah Rp 1.000.000', action:'money', amount:-1000000 },
+    { text:'Biaya rumah sakit Rp 1.500.000', action:'money', amount:-1500000 },
+    { text:'Bonus proyek Rp 3.000.000', action:'money', amount:3000000 },
+    { text:'Pajak Rp 1.200.000', action:'money', amount:-1200000 },
+    { text:'Menang lotre Rp 2.500.000', action:'money', amount:2500000 },
+    { text:'Biaya perbaikan Rp 300.000/rumah', action:'repair', house:300000, hotel:600000 },
+    { text:'Dividen Rp 800.000', action:'money', amount:800000 },
+    { text:'Denda lalu lintas Rp 500.000', action:'money', amount:-500000 },
+    { text:'Komisi penjualan Rp 1.200.000', action:'money', amount:1200000 },
+    { text:'Asuransi Rp 700.000', action:'money', amount:-700000 },
+    { text:'Hadiah kompetisi Rp 1.500.000', action:'money', amount:1500000 },
+    { text:'Biaya listrik Rp 400.000', action:'money', amount:-400000 },
+    { text:'Hadiah loyalitas Rp 900.000', action:'money', amount:900000 },
+    { text:'Biaya air Rp 300.000', action:'money', amount:-300000 },
+    { text:'Honor mengajar Rp 1.100.000', action:'money', amount:1100000 },
+    { text:'Biaya internet Rp 350.000', action:'money', amount:-350000 },
+    { text:'Kartu bebas penjara - simpan', action:'get_out_jail' },
+    { text:'Masuk penjara!', action:'jail' },
+    { text:'Tip Rp 600.000', action:'money', amount:600000 },
+    { text:'Servis mobil Rp 850.000', action:'money', amount:-850000 },
+    { text:'Refund pajak Rp 1.300.000', action:'money', amount:1300000 },
+    { text:'Iuran bulanan Rp 450.000', action:'money', amount:-450000 },
+    { text:'Hadiah penelitian Rp 1.700.000', action:'money', amount:1700000 },
+    { text:'Biaya kursus Rp 950.000', action:'money', amount:-950000 },
+    { text:'Sponsor Rp 2.200.000', action:'money', amount:2200000 },
+    { text:'Biaya kebersihan Rp 250.000', action:'money', amount:-250000 },
+    { text:'Bonus tahunan Rp 3.500.000', action:'money', amount:3500000 },
+    { text:'Penghargaan Rp 1.400.000', action:'money', amount:1400000 }
+  ],
+  avatars: ['👦','👧','🧑','👨','👩','🧓','👴','👵','🧒','👱','🧔','👸','🤴','🦸','🦹','🧙'],
+  playerColors: [
+    { name:'Merah', hex:'#e74c3c', pawn:'🔴' },
+    { name:'Biru', hex:'#3498db', pawn:'🔵' },
+    { name:'Hijau', hex:'#2ecc71', pawn:'🟢' },
+    { name:'Kuning', hex:'#f1c40f', pawn:'🟡' }
+  ],
+  themes: [
+    { id:'pink', name:'Pink Cute', preview:'linear-gradient(135deg,#ff69b4,#ffd1e8)' },
+    { id:'rainbow', name:'Rainbow', preview:'linear-gradient(135deg,#ff9a9e,#a1c4fd,#fbc2eb)' },
+    { id:'galaxy', name:'Galaxy', preview:'linear-gradient(135deg,#1a1a2e,#16213e,#0f3460)' },
+    { id:'neon', name:'Neon', preview:'linear-gradient(135deg,#0f0f1e,#2d1b4e,#ff00ff)' },
+    { id:'forest', name:'Hutan', preview:'linear-gradient(135deg,#a8e6cf,#dcedc1,#ffd3b6)' },
+    { id:'city', name:'Kota Modern', preview:'linear-gradient(135deg,#cfd9df,#e2ebf0,#b8c6db)' },
+    { id:'beach', name:'Pantai', preview:'linear-gradient(135deg,#a1c4fd,#c2e9fb,#fbc2eb)' },
+    { id:'candy', name:'Candy', preview:'linear-gradient(135deg,#ffd6e0,#c1f0f6,#fff5ba)' },
+    { id:'dark', name:'Dark Gaming', preview:'linear-gradient(135deg,#1e1e2f,#2a2a40,#16161f)' },
+    { id:'gold', name:'Gold Luxury', preview:'linear-gradient(135deg,#ffd700,#ffb300,#ff8f00)' }
+  ],
+  defaultSettings: {
+    startingMoney: 15000000, playerCount: 2, aiDifficulty: 'normal', mode: 'classic',
+    animationSpeed: 1, musicVolume: 0.5, soundVolume: 0.7, theme: 'pink',
+    maxRounds: 0, musicOn: true, soundOn: true
+  }
+};const GameEngine = {
+  state: { players: [], currentPlayer:0, dice1:0, dice2:0, doublesCount:0,
+    maxRounds:0, currentRound:1, started:false, gameOver:false, properties:[],
+    log:[], chanceDeck:[], communityDeck:[], chanceIndex:0, communityIndex:0,
+    lastDiceTotal:0, waitingForAction:null },
+  init() {
+    this.state.properties = GameData.board.map(() => ({ owner:null, houses:0, hotel:false, mortgaged:false }));
+    this.state.log = []; this.state.started = false; this.state.gameOver = false;
+    this.state.dice1 = 0; this.state.dice2 = 0; this.state.doublesCount = 0;
+    this.state.currentRound = 1; this.state.currentPlayer = 0; this.state.waitingForAction = null;
+    this.state.chanceDeck = [...Array(GameData.chanceCards.length).keys()];
+    this.state.communityDeck = [...Array(GameData.communityCards.length).keys()];
+    this.shuffleDeck('chanceDeck'); this.shuffleDeck('communityDeck');
+  },
+  shuffleDeck(k) {
+    const a = this.state[k];
+    for (let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  },
+  createPlayer(id, name, avatar, ci, isAI, diff) {
+    return { id, name, avatar, colorIndex:ci, color:GameData.playerColors[ci].hex,
+      pawn:GameData.playerColors[ci].pawn, money:15000000, position:0, properties:[],
+      inJail:false, jailTurns:0, getOutOfJailCards:0, bankrupt:false, isAI:!!isAI,
+      aiDifficulty:diff||'normal',
+      stats:{ moneyEarned:0, moneySpent:0, propertiesBought:0, housesBuilt:0, hotelsBuilt:0,
+        rentPaid:0, rentReceived:0, biggestTransaction:0, jailed:0, doublesRolled:0 } };
+  },
+  rollDice() {
+    const d1=Math.floor(Math.random()*6)+1, d2=Math.floor(Math.random()*6)+1;
+    this.state.dice1=d1; this.state.dice2=d2; this.state.lastDiceTotal=d1+d2;
+    return { d1, d2, total:d1+d2, isDouble:d1===d2 };
+  },
+  movePlayer(p, steps, dir=1) {
+    const oldPos=p.position; let np=oldPos, pg=false;
+    for (let i=0;i<steps;i++) { np=(np+dir+40)%40; if (dir>0&&np===0) pg=true; }
+    p.position=np; return { oldPos, newPos:np, passedGo:pg };
+  },
+  movePlayerTo(p, target) {
+    const oldPos=p.position, pg=target<oldPos; p.position=target;
+    return { oldPos, newPos:target, passedGo:pg };
+  },
+  giveMoney(p, amt, r) {
+    p.money += amt;
+    if (amt>0) p.stats.moneyEarned+=amt; else p.stats.moneySpent+=Math.abs(amt);
+    if (Math.abs(amt)>p.stats.biggestTransaction) p.stats.biggestTransaction=Math.abs(amt);
+    this.addLog(`${p.name} ${amt>=0?'dapat':'bayar'} Rp ${Math.abs(amt).toLocaleString('id-ID')} (${r})`);
+  },
+  payMoney(p, amt, r) {
+    if (p.money<amt) return this.handlePaymentShortfall(p, amt, r);
+    p.money-=amt; p.stats.moneySpent+=amt;
+    if (amt>p.stats.biggestTransaction) p.stats.biggestTransaction=amt;
+    this.addLog(`${p.name} bayar Rp ${amt.toLocaleString('id-ID')} (${r})`);
+    return true;
+  },
+  handlePaymentShortfall(p, amt, r) {
+    const def=amt-p.money;
+    let raised=0;
+    for (const idx of p.properties.filter(i=>!this.state.properties[i].mortgaged && GameData.board[i].mortgage)) {
+      if (raised>=def) break;
+      const v=GameData.board[idx].mortgage;
+      this.state.properties[idx].mortgaged=true; raised+=v; p.money+=v;
+      this.addLog(`${p.name} gadai ${GameData.board[idx].name} (+Rp ${v.toLocaleString('id-ID')})`);
+    }
+    if (raised<def) {
+      for (const idx of p.properties.filter(i=>{const pr=this.state.properties[i];return pr.houses>0||pr.hotel;})) {
+        if (raised>=def) break;
+        const pr=this.state.properties[idx], bc=GameData.board[idx].houseCost;
+        while ((pr.houses>0||pr.hotel) && raised<def) {
+          if (pr.hotel) { pr.hotel=false; pr.houses=4; const v=Math.floor(bc*0.5); p.money+=v; raised+=v; }
+          else if (pr.houses>0) { pr.houses--; const v=Math.floor(bc*0.5); p.money+=v; raised+=v; }
+        }
+      }
+    }
+    if (p.money>=amt) { p.money-=amt; p.stats.moneySpent+=amt; return true; }
+    this.addLog(`💀 ${p.name} BANGKRUT!`); p.money=0; p.bankrupt=true;
+    for (const idx of p.properties) { this.state.properties[idx]={owner:null,houses:0,hotel:false,mortgaged:false}; }
+    p.properties=[]; return false;
+  },
+  buyProperty(p, pos) {
+    const c=GameData.board[pos], pr=this.state.properties[pos];
+    if (!c.price || pr.owner!==null || p.money<c.price) return false;
+    p.money-=c.price; p.stats.moneySpent+=c.price;
+    pr.owner=p.id; p.properties.push(pos); p.stats.propertiesBought++;
+    this.addLog(`🏠 ${p.name} beli ${c.name} Rp ${c.price.toLocaleString('id-ID')}`);
+    return true;
+  },
+  getRentAmount(pos) {
+    const c=GameData.board[pos], pr=this.state.properties[pos];
+    if (!pr.owner || pr.mortgaged) return 0;
+    if (c.type==='station') { const cnt=this.state.players[pr.owner].properties.filter(i=>GameData.board[i].type==='station').length; return 250000*Math.pow(2,cnt-1); }
+    if (c.type==='utility') { const cnt=this.state.players[pr.owner].properties.filter(i=>GameData.board[i].type==='utility').length; return this.state.lastDiceTotal*(cnt===1?100000:250000); }
+    if (c.type==='property') {
+      if (pr.hotel) return c.rent[5];
+      if (pr.houses>0) return c.rent[pr.houses];
+      const owner=this.state.players[pr.owner];
+      const gp=owner.properties.filter(i=>GameData.board[i].color===c.color && GameData.board[i].type==='property');
+      const tg=GameData.board.filter(x=>x.color===c.color && x.type==='property').length;
+      return gp.length===tg ? c.rent[0]*2 : c.rent[0];
+    }
+    return 0;
+  },
+  canBuildHouse(p, pos) {
+    const c=GameData.board[pos]; if (!c || c.type!=='property') return false;
+    const pr=this.state.properties[pos];
+    if (pr.owner!==p.id || pr.mortgaged || pr.hotel || pr.houses>=4) return false;
+    const gp=GameData.board.map((x,i)=>({x,i})).filter(o=>o.x.color===c.color && o.x.type==='property');
+    if (!gp.every(o=>this.state.properties[o.i].owner===p.id)) return false;
+    const mh=Math.min(...gp.map(o=>this.state.properties[o.i].houses));
+    return pr.houses<=mh && p.money>=c.houseCost;
+  },
+  canBuildHotel(p, pos) {
+    const c=GameData.board[pos]; if (!c || c.type!=='property') return false;
+    const pr=this.state.properties[pos];
+    return pr.owner===p.id && !pr.mortgaged && !pr.hotel && pr.houses>=4 && p.money>=c.houseCost;
+  },
+  buildHouse(p, pos) {
+    if (!this.canBuildHouse(p, pos)) return false;
+    const c=GameData.board[pos], pr=this.state.properties[pos];
+    p.money-=c.houseCost; p.stats.moneySpent+=c.houseCost; pr.houses++; p.stats.housesBuilt++;
+    this.addLog(`🏗 ${p.name} bangun rumah di ${c.name}`); return true;
+  },
+  buildHotel(p, pos) {
+    if (!this.canBuildHotel(p, pos)) return false;
+    const c=GameData.board[pos], pr=this.state.properties[pos];
+    p.money-=c.houseCost; p.stats.moneySpent+=c.houseCost; pr.hotel=true; pr.houses=0; p.stats.hotelsBuilt++;
+    this.addLog(`🏨 ${p.name} bangun hotel di ${c.name}`); return true;
+  },
+  drawCard(type) {
+    const k=type==='chance'?'chanceDeck':'communityDeck';
+    const ik=type==='chance'?'chanceIndex':'communityIndex';
+    const idx=this.state[ik]%this.state[k].length;
+    const ci=this.state[k][idx]; this.state[ik]++;
+    return type==='chance'?GameData.chanceCards[ci]:GameData.communityCards[ci];
+  },
+  sendToJail(p) { p.position=10; p.inJail=true; p.jailTurns=0; p.stats.jailed++; this.addLog(`🚔 ${p.name} masuk penjara!`); },
+  releaseFromJail(p) { p.inJail=false; p.jailTurns=0; this.addLog(`🔓 ${p.name} bebas dari penjara`); },
+  calculateNetWorth(p) {
+    let t=p.money;
+    for (const idx of p.properties) {
+      const c=GameData.board[idx], pr=this.state.properties[idx];
+      t += pr.mortgaged ? Math.floor(c.mortgage*0.5) : (c.price||0);
+      t += (pr.houses||0)*(c.houseCost||0) + (pr.hotel?c.houseCost||0:0);
+    }
+    return t;
+  },
+  checkGameOver() {
+    const active=this.state.players.filter(p=>!p.bankrupt);
+    if (active.length<=1) return active[0]||null;
+    if (this.state.maxRounds>0 && this.state.currentRound>this.state.maxRounds) {
+      let w=active[0], mw=this.calculateNetWorth(w);
+      for (const p of active) { const nw=this.calculateNetWorth(p); if (nw>mw) { mw=nw; w=p; } }
+      return w;
+    }
+    return null;
+  },
+  addLog(m) {
+    const t=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    this.state.log.unshift({ time:t, msg:m });
+    if (this.state.log.length>50) this.state.log.pop();
+  }
+};
+const AIPlayer = {
+  shouldBuyProperty(p, pos) {
+    const c=GameData.board[pos]; if (!c.price || p.money<c.price) return false;
+    const rr={easy:0.2,normal:0.3,hard:0.4,expert:0.5}[p.aiDifficulty||'normal'];
+    return p.money-c.price>=p.money*rr;
+  },
+  decideInvestments(p) {
+    if (!p.isAI) return;
+    const r={easy:1000000,normal:2500000,hard:4000000,expert:6000000}[p.aiDifficulty||'normal'];
+    if (p.money<r) return;
+    let best=null;
+    for (const pos of p.properties) {
+      if (GameEngine.canBuildHouse(p,pos)||GameEngine.canBuildHotel(p,pos)) {
+        const c=GameData.board[pos];
+        if (best===null || c.houseCost<GameData.board[best].houseCost) best=pos;
+      }
+    }
+    if (best!==null && p.money-GameData.board[best].houseCost>=r) {
+      if (GameEngine.canBuildHotel(p,best)) GameEngine.buildHotel(p,best);
+      else GameEngine.buildHouse(p,best);
+      return true;
+    }
+    return false;
+  },
+  shouldPayBail(p) {
+    if (!p.inJail) return false;
+    if (p.getOutOfJailCards>0) return 'use_card';
+    const d=p.aiDifficulty||'normal', b=500000;
+    return p.money>=b*(d==='easy'?3:d==='normal'?2:1.5)?'pay':'roll';
+  }
+};const Game = {
+  settings:{ ...GameData.defaultSettings },
+  selectedCount:2, selectedMode:'classic', selectedDifficulty:'normal',
+  playerConfigs:[], audioCtx:null,
+  init() {
+    this.loadSettings(); this.applyTheme();
+    try { const AC=window.AudioContext||window.webkitAudioContext; if (AC) this.audioCtx=new AC(); } catch(e) {}
+    if (this.hasSavedGame()) document.getElementById('btn-continue').style.display='block';
+    this.setupMenuListeners(); this.setupBoardClickListener();
+  },
+  loadSettings() { try { const s=localStorage.getItem('kirana_settings'); if (s) this.settings={...this.settings,...JSON.parse(s)}; } catch(e) {} },
+  saveSettings() { try { localStorage.setItem('kirana_settings',JSON.stringify(this.settings)); } catch(e) {} },
+  applyTheme() { document.body.setAttribute('data-theme',this.settings.theme||'pink'); },
+  sfx(n) {
+    const m={click:[600,0.05,'square',0.15],roll:[400,0.15,'triangle',0.2],move:[500,0.08,'sine',0.15],
+      buy:[700,0.2,'sine',0.2],money:[880,0.15,'sine',0.2],pay:[300,0.2,'sawtooth',0.15],
+      jail:[200,0.4,'sawtooth',0.25],win:[1000,0.5,'sine',0.3],card:[550,0.15,'triangle',0.2]};
+    const [f,d,t,v]=m[n]||m.click;
+    if (!this.settings.soundOn||!this.audioCtx) return;
+    try {
+      if (this.audioCtx.state==='suspended') this.audioCtx.resume();
+      const o=this.audioCtx.createOscillator(), g=this.audioCtx.createGain();
+      o.type=t; o.frequency.value=f; g.gain.value=v*this.settings.soundVolume;
+      g.gain.exponentialRampToValueAtTime(0.001,this.audioCtx.currentTime+d);
+      o.connect(g); g.connect(this.audioCtx.destination);
+      o.start(); o.stop(this.audioCtx.currentTime+d);
+    } catch(e) {}
+  },
+  showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  },
+  showMenu() { this.showScreen('main-menu'); if (this.hasSavedGame()) document.getElementById('btn-continue').style.display='block'; },
+  showSetup() { this.sfx('click'); this.selectedCount=2; this.selectedMode='classic'; this.selectedDifficulty='normal'; this.renderSetup(); this.showScreen('setup-screen'); },renderSetup() {
+  document.querySelectorAll('.count-btn').forEach(b=>b.classList.toggle('active',parseInt(b.dataset.count)===this.selectedCount));
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===this.selectedMode));
+  document.getElementById('ai-difficulty').style.display=this.selectedMode==='computer'?'block':'none';
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.toggle('active',b.dataset.diff===this.selectedDifficulty));
+  this.renderPlayerSetup();
+},
+renderPlayerSetup() {
+  const l=document.getElementById('player-setup-list');
+  l.innerHTML=''; this.playerConfigs=[];
+  for (let i=0;i<this.selectedCount;i++) {
+    const isAI=this.selectedMode==='computer'&&i>0;
+    const cfg={name:isAI?`Komputer ${i}`:`Pemain ${i+1}`,avatar:GameData.avatars[i%GameData.avatars.length],colorIndex:i,isAI,aiDifficulty:this.selectedDifficulty};
+    this.playerConfigs.push(cfg);
+    const c=document.createElement('div');
+    c.className='player-setup-card'; c.style.borderLeftColor=GameData.playerColors[i].hex;
+    c.innerHTML=`<div class="row"><span style="font-size:20px">${cfg.avatar}</span>
+      <input type="text" value="${cfg.name}" data-player="${i}" class="player-name-input" ${isAI?'disabled':''}>
+      ${isAI?'<span class="ai-label">🤖 AI</span>':''}</div>
+      <div class="row"><div class="avatar-picker" data-player="${i}">
+      ${GameData.avatars.slice(0,8).map((a,ai)=>`<button class="avatar-opt ${ai===0?'active':''}" data-avatar="${ai}" data-player="${i}">${a}</button>`).join('')}</div>
+      <div class="color-picker">${GameData.playerColors.map((cl,ci)=>`<button class="color-opt ${ci===i?'active':''}" style="background:${cl.hex}" data-color="${ci}" data-player="${i}"></button>`).join('')}</div></div>`;
+    l.appendChild(c);
+  }
+  l.querySelectorAll('.player-name-input').forEach(inp=>inp.addEventListener('input',e=>{
+    this.playerConfigs[parseInt(e.target.dataset.player)].name=e.target.value||`Pemain ${parseInt(e.target.dataset.player)+1}`;
+  }));
+  l.querySelectorAll('.avatar-opt').forEach(b=>b.addEventListener('click',()=>{
+    const p=parseInt(b.dataset.player),av=parseInt(b.dataset.avatar);
+    this.playerConfigs[p].avatar=GameData.avatars[av];
+    b.parentElement.querySelectorAll('.avatar-opt').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+  }));
+  l.querySelectorAll('.color-opt').forEach(b=>b.addEventListener('click',()=>{
+    const p=parseInt(b.dataset.player),c=parseInt(b.dataset.color);
+    this.playerConfigs[p].colorIndex=c;
+    b.parentElement.querySelectorAll('.color-opt').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+  }));
+},
+setupMenuListeners() {
+  document.querySelectorAll('.count-btn').forEach(b=>b.addEventListener('click',()=>{this.selectedCount=parseInt(b.dataset.count);this.renderSetup();}));
+  document.querySelectorAll('.mode-btn').forEach(b=>b.addEventListener('click',()=>{this.selectedMode=b.dataset.mode;this.renderSetup();}));
+  document.querySelectorAll('.diff-btn').forEach(b=>b.addEventListener('click',()=>{this.selectedDifficulty=b.dataset.diff;this.renderSetup();}));
+},
+startGame() {
+  this.sfx('click');
+  GameEngine.init();
+  GameEngine.state.maxRounds=this.selectedMode==='fast'?15:0;
+  for (const cfg of this.playerConfigs) {
+    GameEngine.state.players.push(GameEngine.createPlayer(GameEngine.state.players.length,cfg.name,cfg.avatar,cfg.colorIndex,cfg.isAI,cfg.aiDifficulty));
+  }
+  GameEngine.state.started=true;
+  this.showScreen('game-screen');
+  this.renderBoard(); this.renderPlayers(); this.renderLog();
+  this.updateTurn(); this.updateDiceUI(); this.saveGame();
+  GameEngine.addLog(`🎮 Permainan dimulai! ${GameEngine.state.players.length} pemain`);
+  this.renderLog();
+},renderBoard() {
+  const b=document.getElementById('board'); b.innerHTML='';
+  const cs=100/11, pos=[];
+  for (let i=0;i<=10;i++) pos.push({left:(10-i)*cs,top:10*cs,w:cs,h:cs,side:'bottom'});
+  for (let i=11;i<=20;i++) pos.push({left:0,top:(10-(i-10))*cs,w:cs,h:cs,side:'left'});
+  for (let i=21;i<=30;i++) pos.push({left:(i-20)*cs,top:0,w:cs,h:cs,side:'top'});
+  for (let i=31;i<=39;i++) pos.push({left:10*cs,top:(i-30)*cs,w:cs,h:cs,side:'right'});
+  for (let i=0;i<40;i++) {
+    const c=GameData.board[i],p=pos[i];
+    const d=document.createElement('div');
+    d.className='board-cell';
+    if (i%10===0) d.classList.add('corner');
+    if (['go','jail_visit','free_parking','go_to_jail','chance','community','tax','station','utility'].includes(c.type)) d.classList.add('special');
+    d.style.left=p.left+'%'; d.style.top=p.top+'%'; d.style.width=p.w+'%'; d.style.height=p.h+'%';
+    d.dataset.pos=i;
+    let ch='';
+    if (c.type==='property') {
+      const bs=p.side==='bottom'?'bottom:0;left:0;width:100%;height:20%':
+        p.side==='left'?'top:0;left:0;height:100%;width:20%':
+        p.side==='top'?'top:0;left:0;width:100%;height:20%':'top:0;right:0;height:100%;width:20%';
+      ch=`<div class="color-bar" style="background:${c.color};${bs};position:absolute"></div>`;
+    }
+    let oh='';
+    const pr=GameEngine.state.properties[i];
+    if (pr && pr.owner!==null) {
+      const o=GameEngine.state.players.find(x=>x.id===pr.owner);
+      if (o) oh=`<div class="owner-dot" style="background:${o.color};top:2px;left:2px"></div>`;
+    }
+    let hh='';
+    if (pr && pr.hotel) hh=`<div class="cell-houses" style="top:2px;right:2px">🏨</div>`;
+    else if (pr && pr.houses>0) hh=`<div class="cell-houses" style="top:2px;right:2px">${'🏠'.repeat(pr.houses)}</div>`;
+    d.innerHTML=`${ch}${oh}${hh}<div class="cell-name">${c.name}</div>${c.price?`<div class="cell-price">Rp ${(c.price/1000000).toFixed(1)}M</div>`:''}`;
+    b.appendChild(d);
+  }
+  const ct=document.createElement('div'); ct.className='board-center';
+  ct.style.cssText='left:27.27%;top:27.27%;width:45.45%;height:45.45%';
+  ct.innerHTML=`<div class="center-logo">🎲<br>KIRANA<br>MONOPOLI</div>`;
+  b.appendChild(ct);
+  this.renderPawns();
+},
+renderPawns() {
+  const b=document.getElementById('board'); b.querySelectorAll('.pawn').forEach(p=>p.remove());
+  const cs=100/11, pos=[];
+  for (let i=0;i<=10;i++) pos.push({x:(10-i)*cs+cs/2,y:10*cs+cs/2});
+  for (let i=11;i<=20;i++) pos.push({x:cs/2,y:(10-(i-10))*cs+cs/2});
+  for (let i=21;i<=30;i++) pos.push({x:(i-20)*cs+cs/2,y:cs/2});
+  for (let i=31;i<=39;i++) pos.push({x:10*cs+cs/2,y:(i-30)*cs+cs/2});
+  GameEngine.state.players.forEach((p,idx)=>{
+    if (p.bankrupt) return;
+    const ps=pos[p.position];
+    const el=document.createElement('div'); el.className='pawn';
+    el.style.background=p.color; el.style.left=(ps.x-2)+'%'; el.style.top=(ps.y-2)+'%';
+    el.style.transform=`translate(${(idx%2)*8-4}px, ${Math.floor(idx/2)*8-4}px)`;
+    el.textContent=p.avatar; b.appendChild(el);
+  });
+},
+renderPlayers() {
+  const l=document.getElementById('players-list'); l.innerHTML='';
+  GameEngine.state.players.forEach((p,idx)=>{
+    const c=document.createElement('div'); c.className='player-card';
+    if (idx===GameEngine.state.currentPlayer) c.classList.add('active');
+    if (p.bankrupt) c.classList.add('bankrupt');
+    c.style.borderLeftColor=p.color;
+    c.innerHTML=`<div class="pc-header"><span class="pc-avatar">${p.avatar}</span><span class="pc-name">${p.name}${p.isAI?' 🤖':''}</span></div>
+      <div class="pc-money">Rp ${p.money.toLocaleString('id-ID')}</div>
+      <div class="pc-stats"><span>🏠 ${p.properties.length}</span><span>🏗 ${p.properties.reduce((s,i)=>s+(GameEngine.state.properties[i].houses||0),0)}</span><span>🏨 ${p.properties.filter(i=>GameEngine.state.properties[i].hotel).length}</span>${p.inJail?'<span>🚔</span>':''}</div>
+      <div class="pc-props">${p.properties.map(i=>`<div class="pc-prop-chip" style="background:${GameData.board[i].color}"></div>`).join('')}</div>`;
+    c.addEventListener('click',()=>this.showPlayerDetail(p));
+    l.appendChild(c);
+  });
+},
+showPlayerDetail(p) {
+  const nw=GameEngine.calculateNetWorth(p);
+  const b=document.getElementById('modal-body');
+  b.innerHTML=`<h2>${p.avatar} ${p.name}</h2>
+    <p><b>Saldo:</b> Rp ${p.money.toLocaleString('id-ID')}</p>
+    <p><b>Kekayaan Bersih:</b> Rp ${nw.toLocaleString('id-ID')}</p>
+    <div class="stat-row"><span class="stat-label">Pemasukan</span><span class="stat-value">Rp ${p.stats.moneyEarned.toLocaleString('id-ID')}</span></div>
+    <div class="stat-row"><span class="stat-label">Pengeluaran</span><span class="stat-value">Rp ${p.stats.moneySpent.toLocaleString('id-ID')}</span></div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="Game.closeModal()">Tutup</button></div>`;
+  document.getElementById('modal').classList.add('active');
+},
+renderLog() {
+  const l=document.getElementById('game-log'); l.innerHTML='';
+  GameEngine.state.log.slice(0,20).forEach(e=>{
+    const d=document.createElement('div'); d.className='log-entry';
+    d.innerHTML=`${e.msg}`; l.appendChild(d);
+  });
+},getCurrentPlayer() { return GameEngine.state.players[GameEngine.state.currentPlayer]; },
+updateTurn() {
+  const p=this.getCurrentPlayer(); if (!p) return;
+  document.getElementById('turn-indicator').textContent=`Giliran: ${p.avatar} ${p.name}${p.isAI?' 🤖':''}`;
+  this.renderPlayers(); this.updateDiceUI();
+},
+updateDiceUI() {
+  const p=this.getCurrentPlayer(); if (!p) return;
+  const btn=document.getElementById('btn-roll');
+  document.getElementById('dice1').textContent=this.diceFace(GameEngine.state.dice1);
+  document.getElementById('dice2').textContent=this.diceFace(GameEngine.state.dice2);
+  btn.disabled=!( !p.isAI && !p.bankrupt && !GameEngine.state.waitingForAction && !p.inJail );
+  if (p.isAI && !p.bankrupt && !GameEngine.state.waitingForAction && GameEngine.state.started && !GameEngine.state.gameOver) {
+    if (p.inJail) setTimeout(()=>this.handleJailTurn(p),800);
+    else setTimeout(()=>this.rollDice(),1000);
+  }
+},
+diceFace(n) { return ['','⚀','⚁','⚂','⚃','⚄','⚅'][n]||'⚀'; },
+setupBoardClickListener() {
+  document.getElementById('board').addEventListener('click',e=>{
+    const c=e.target.closest('.board-cell'); if (c) this.showPropertyInfo(parseInt(c.dataset.pos));
+  });
+},
+rollDice() {
+  const p=this.getCurrentPlayer();
+  if (!p || p.bankrupt || GameEngine.state.gameOver || GameEngine.state.waitingForAction) return;
+  this.sfx('roll'); document.getElementById('btn-roll').disabled=true;
+  const d1=document.getElementById('dice1'), d2=document.getElementById('dice2');
+  d1.classList.add('rolling'); d2.classList.add('rolling');
+  let c=0;
+  const iv=setInterval(()=>{
+    d1.textContent=this.diceFace(Math.floor(Math.random()*6)+1);
+    d2.textContent=this.diceFace(Math.floor(Math.random()*6)+1);
+    c++;
+    if (c>8) { clearInterval(iv); d1.classList.remove('rolling'); d2.classList.remove('rolling'); this.finishRoll(); }
+  },80);
+},
+finishRoll() {
+  const r=GameEngine.rollDice();
+  document.getElementById('dice1').textContent=this.diceFace(r.d1);
+  document.getElementById('dice2').textContent=this.diceFace(r.d2);
+  const p=this.getCurrentPlayer();
+  GameEngine.addLog(`🎲 ${p.name} lempar ${r.d1}+${r.d2}=${r.total}${r.isDouble?' (DOUBLE!)':''}`);
+  if (r.isDouble) {
+    GameEngine.state.doublesCount++; p.stats.doublesRolled++;
+    if (GameEngine.state.doublesCount>=3) {
+      GameEngine.addLog(`🚔 ${p.name} 3x double - masuk penjara!`);
+      GameEngine.sendToJail(p); GameEngine.state.doublesCount=0;
+      this.sfx('jail'); this.renderBoard(); this.renderPlayers(); this.renderLog();
+      this.afterTurn(); return;
+    }
+  } else GameEngine.state.doublesCount=0;
+  this.animateMove(p, r.total, ()=>this.handleLanding(p));
+},
+animateMove(p, steps, cb) {
+  let m=0;
+  const step=()=>{
+    if (m>=steps) { cb(); return; }
+    const r=GameEngine.movePlayer(p,1,1); m++;
+    if (r.passedGo) {
+      GameEngine.giveMoney(p,2000000,'Melewati MULAI'); this.sfx('money');
+      this.showMoneyPop(p,2000000);
+    }
+    this.renderPawns(); this.renderPlayers(); this.renderLog(); this.sfx('move');
+    setTimeout(step,180/this.settings.animationSpeed);
+  };
+  step();
+},handleLanding(p) {
+  const pos=p.position, c=GameData.board[pos];
+  GameEngine.addLog(`📍 ${p.name} mendarat di ${c.name}`);
+  this.renderBoard(); this.renderPlayers(); this.renderLog();
+  if (['property','station','utility'].includes(c.type)) {
+    const pr=GameEngine.state.properties[pos];
+    if (pr.owner===null) {
+      if (p.isAI) {
+        if (AIPlayer.shouldBuyProperty(p,pos)) {
+          GameEngine.buyProperty(p,pos); this.sfx('buy');
+          this.renderBoard(); this.renderPlayers(); this.renderLog(); this.afterTurn();
+        } else { this.afterTurn(); }
+      } else this.showBuyOffer(pos);
+    } else if (pr.owner!==p.id) { this.payRent(p,pos); this.afterTurn(); }
+    else { if (!p.isAI) this.showBuildOffer(pos); else this.afterTurn(); }
+  } else if (c.type==='go_to_jail') { GameEngine.sendToJail(p); this.sfx('jail'); this.renderBoard(); this.renderPlayers(); this.renderLog(); this.afterTurn(); }
+  else if (c.type==='tax') { GameEngine.payMoney(p,c.amount,`Pajak ${c.name}`); this.sfx('pay'); this.showMoneyPop(p,-c.amount); this.renderPlayers(); this.renderLog(); this.afterTurn(); }
+  else if (c.type==='chance') { this.sfx('card'); const cd=GameEngine.drawCard('chance'); this.showGameCard('Kesempatan',cd,'chance',()=>this.executeCard(p,cd)); }
+  else if (c.type==='community') { this.sfx('card'); const cd=GameEngine.drawCard('community'); this.showGameCard('Dana Umum',cd,'community',()=>this.executeCard(p,cd)); }
+  else this.afterTurn();
+},
+payRent(p, pos) {
+  const pr=GameEngine.state.properties[pos];
+  const o=GameEngine.state.players.find(x=>x.id===pr.owner);
+  if (!o) return;
+  const r=GameEngine.getRentAmount(pos); if (r<=0) return;
+  GameEngine.addLog(`💸 ${p.name} bayar sewa Rp ${r.toLocaleString('id-ID')} ke ${o.name}`);
+  const ok=GameEngine.payMoney(p,r,`Sewa ${GameData.board[pos].name}`);
+  if (ok) { GameEngine.giveMoney(o,r,`Sewa dari ${p.name}`); o.stats.rentReceived+=r; p.stats.rentPaid+=r; }
+  this.sfx('pay'); this.showMoneyPop(p,-r); this.showMoneyPop(o,r);
+  this.renderPlayers(); this.renderLog();
+},
+showBuyOffer(pos) {
+  const c=GameData.board[pos], p=this.getCurrentPlayer();
+  const canAfford=p.money>=c.price;
+  const b=document.getElementById('modal-body');
+  b.innerHTML=`<div class="prop-card"><div class="prop-card-header" style="background:${c.color||'#95a5a6'}">${c.name}</div>
+    <div class="prop-card-body"><div class="prop-row"><span class="lbl">Harga</span><span class="val">Rp ${c.price.toLocaleString('id-ID')}</span></div>
+    ${c.rent?`<div class="prop-row"><span class="lbl">Sewa</span><span class="val">Rp ${c.rent[0].toLocaleString('id-ID')}</span></div>`:''}
+    ${c.houseCost?`<div class="prop-row"><span class="lbl">Harga Rumah</span><span class="val">Rp ${c.houseCost.toLocaleString('id-ID')}</span></div>`:''}
+    <p style="margin-top:8px;font-size:11px;color:#666">Saldo: Rp ${p.money.toLocaleString('id-ID')}</p></div></div>
+    <div class="modal-actions">
+      ${canAfford?`<button class="btn btn-green" onclick="Game.confirmBuy(${pos})">💰 BELI</button>`:'<button class="btn" disabled style="background:#ccc">Saldo Kurang</button>'}
+      <button class="btn btn-orange" onclick="Game.startAuction(${pos})">🔨 LELANG</button>
+      <button class="btn btn-blue" onclick="Game.declineBuy()">⏭ LEWATI</button>
+    </div>`;
+  document.getElementById('modal').classList.add('active');
+  GameEngine.state.waitingForAction='buy';
+},
+confirmBuy(pos) {
+  const p=this.getCurrentPlayer();
+  if (GameEngine.buyProperty(p,pos)) {
+    this.sfx('buy'); this.closeModal(); GameEngine.state.waitingForAction=null;
+    this.renderBoard(); this.renderPlayers(); this.renderLog(); this.afterTurn();
+  }
+},
+declineBuy() {
+  this.closeModal(); GameEngine.state.waitingForAction=null;
+  GameEngine.addLog(`${this.getCurrentPlayer().name} melewati pembelian`);
+  this.renderLog(); this.afterTurn();
+},
+startAuction(pos) {
+  this.closeModal(); GameEngine.state.waitingForAction=null;
+  GameEngine.addLog(`🔨 ${GameData.board[pos].name} dilelang`);
+  this.renderLog(); this.afterTurn();
+},showBuildOffer(pos) {
+  const c=GameData.board[pos], p=this.getCurrentPlayer();
+  const ch=GameEngine.canBuildHouse(p,pos), ct=GameEngine.canBuildHotel(p,pos);
+  if (!ch && !ct) { this.afterTurn(); return; }
+  const pr=GameEngine.state.properties[pos];
+  const b=document.getElementById('modal-body');
+  b.innerHTML=`<h2>🏗 ${c.name}</h2>
+    <p>Rumah: ${pr.houses}${pr.hotel?' + Hotel':''}</p>
+    <p>Harga: Rp ${c.houseCost.toLocaleString('id-ID')}</p>
+    <p>Saldo: Rp ${p.money.toLocaleString('id-ID')}</p>
+    <div class="modal-actions">
+      ${ch?`<button class="btn btn-green" onclick="Game.doBuildHouse(${pos})">🏠 Bangun Rumah</button>`:''}
+      ${ct?`<button class="btn btn-orange" onclick="Game.doBuildHotel(${pos})">🏨 Bangun Hotel</button>`:''}
+      <button class="btn btn-blue" onclick="Game.closeModal(); Game.afterTurn();">⏭ Selesai</button>
+    </div>`;
+  document.getElementById('modal').classList.add('active');
+},
+doBuildHouse(pos) {
+  const p=this.getCurrentPlayer();
+  if (GameEngine.buildHouse(p,pos)) {
+    this.sfx('buy'); this.closeModal();
+    this.renderBoard(); this.renderPlayers(); this.renderLog();
+    setTimeout(()=>this.showBuildOffer(pos),200);
+  }
+},
+doBuildHotel(pos) {
+  const p=this.getCurrentPlayer();
+  if (GameEngine.buildHotel(p,pos)) {
+    this.sfx('buy'); this.closeModal();
+    this.renderBoard(); this.renderPlayers(); this.renderLog();
+    setTimeout(()=>this.showBuildOffer(pos),200);
+  }
+},
+showGameCard(type, card, deckType, onClose) {
+  const b=document.getElementById('modal-body');
+  b.innerHTML=`<div class="game-card ${deckType}"><div class="card-icon">${deckType==='chance'?'🎯':'💎'}</div>
+    <h2 style="color:#fff;margin-bottom:8px">${type}</h2>
+    <div class="card-text">${card.text}</div></div>
+    <div class="modal-actions"><button class="btn btn-primary" id="card-ok-btn">OK</button></div>`;
+  document.getElementById('modal').classList.add('active');
+  document.getElementById('card-ok-btn').onclick=()=>{ this.closeModal(); onClose(); };
+},
+executeCard(p, card) {
+  const a=card.action;
+  if (a==='money') {
+    if (card.amount>=0) { GameEngine.giveMoney(p,card.amount,'Kartu'); this.sfx('money'); }
+    else { GameEngine.payMoney(p,-card.amount,'Kartu'); this.sfx('pay'); }
+    this.showMoneyPop(p,card.amount);
+    this.renderPlayers(); this.renderLog(); this.afterTurn();
+  } else if (a==='move') {
+    const r=GameEngine.movePlayerTo(p,card.target);
+    if (r.passedGo) GameEngine.giveMoney(p,2000000,'Melewati MULAI');
+    if (card.collect) GameEngine.giveMoney(p,card.collect,'Kartu');
+    this.renderBoard(); this.renderPlayers(); this.renderLog();
+    setTimeout(()=>this.handleLanding(p),400);
+  } else if (a==='back') {
+    GameEngine.movePlayer(p,card.steps,-1);
+    this.renderBoard(); this.renderPlayers();
+    setTimeout(()=>this.handleLanding(p),400);
+  } else if (a==='jail') {
+    GameEngine.sendToJail(p); this.sfx('jail');
+    this.renderBoard(); this.renderPlayers(); this.renderLog(); this.afterTurn();
+  } else if (a==='get_out_jail') {
+    p.getOutOfJailCards++;
+    GameEngine.addLog(`🎫 ${p.name} dapat kartu bebas penjara`);
+    this.renderPlayers(); this.renderLog(); this.afterTurn();
+  } else if (a==='repair') {
+    let t=0;
+    for (const idx of p.properties) {
+      const pr=GameEngine.state.properties[idx];
+      if (pr.hotel) t+=card.hotel; else t+=(pr.houses||0)*card.house;
+    }
+    if (t>0) { GameEngine.payMoney(p,t,'Perbaikan'); this.sfx('pay'); this.showMoneyPop(p,-t); }
+    this.renderPlayers(); this.renderLog(); this.afterTurn();
+  } else this.afterTurn();
+},
+afterTurn() {
+  const p=this.getCurrentPlayer();
+  if (p.isAI && !p.bankrupt && !GameEngine.state.gameOver) {
+    AIPlayer.decideInvestments(p);
+    this.renderBoard(); this.renderPlayers(); this.renderLog();
+  }
+  const w=GameEngine.checkGameOver();
+  if (w) { this.endGame(w); return; }
+  const prev=GameEngine.state.currentPlayer;
+  GameEngine.state.currentPlayer=(GameEngine.state.currentPlayer+1)%GameEngine.state.players.length;
+  let t=0;
+  while (GameEngine.state.players[GameEngine.state.currentPlayer].bankrupt && t<4) {
+    GameEngine.state.currentPlayer=(GameEngine.state.currentPlayer+1)%GameEngine.state.players.length; t++;
+  }
+  if (prev===GameEngine.state.players.length-1) GameEngine.state.currentRound++;
+  if (GameEngine.state.maxRounds>0 && GameEngine.state.currentRound>GameEngine.state.maxRounds) {
+    this.endGame(GameEngine.checkGameOver()); return;
+  }
+  GameEngine.state.doublesCount=0;
+  this.updateTurn(); this.saveGame();
+},handleJailTurn(p) {
+  if (p.isAI) {
+    const d=AIPlayer.shouldPayBail(p);
+    if (d==='use_card' && p.getOutOfJailCards>0) {
+      p.getOutOfJailCards--; GameEngine.releaseFromJail(p);
+      GameEngine.addLog(`🎫 ${p.name} pakai kartu bebas`);
+      this.renderBoard(); this.renderPlayers(); this.renderLog();
+      setTimeout(()=>this.rollDice(),500);
+    } else if (d==='pay' && p.money>=500000) {
+      GameEngine.payMoney(p,500000,'Denda penjara'); GameEngine.releaseFromJail(p);
+      this.renderPlayers(); this.renderLog(); setTimeout(()=>this.rollDice(),500);
+    } else {
+      p.jailTurns++;
+      if (p.jailTurns>=3) {
+        GameEngine.payMoney(p,500000,'Denda penjara'); GameEngine.releaseFromJail(p);
+        this.renderPlayers(); this.renderLog(); setTimeout(()=>this.rollDice(),500);
+      } else { this.afterTurn(); }
+    }
+  } else this.showJailOptions();
+},
+showJailOptions() {
+  const p=this.getCurrentPlayer();
+  const b=document.getElementById('modal-body');
+  b.innerHTML=`<h2>🚔 Penjara</h2>
+    <p>${p.name} berada di penjara. Pilih:</p>
+    <div class="modal-actions">
+      ${p.money>=500000?`<button class="btn btn-green" onclick="Game.payBail()">💰 Bayar Rp 500.000</button>`:''}
+      ${p.getOutOfJailCards>0?`<button class="btn btn-purple" onclick="Game.useJailCard()">🎫 Kartu Bebas</button>`:''}
+      <button class="btn btn-orange" onclick="Game.rollForJail()">🎲 Coba Double</button>
+    </div>`;
+  document.getElementById('modal').classList.add('active');
+},
+payBail() {
+  const p=this.getCurrentPlayer();
+  if (GameEngine.payMoney(p,500000,'Denda penjara')) {
+    GameEngine.releaseFromJail(p); this.sfx('pay'); this.closeModal();
+    this.renderBoard(); this.renderPlayers(); this.renderLog(); this.rollDice();
+  }
+},
+useJailCard() {
+  const p=this.getCurrentPlayer();
+  if (p.getOutOfJailCards>0) {
+    p.getOutOfJailCards--; GameEngine.releaseFromJail(p); this.closeModal();
+    this.renderBoard(); this.renderPlayers(); this.renderLog(); this.rollDice();
+  }
+},
+rollForJail() {
+  this.closeModal();
+  const p=this.getCurrentPlayer();
+  const d1=Math.floor(Math.random()*6)+1, d2=Math.floor(Math.random()*6)+1;
+  GameEngine.addLog(`🎲 ${p.name} lempar di penjara: ${d1}+${d2}`);
+  this.renderLog();
+  if (d1===d2) {
+    GameEngine.releaseFromJail(p);
+    GameEngine.addLog(`🔓 ${p.name} bebas dengan double!`);
+    this.renderBoard(); this.renderPlayers(); this.renderLog();
+    this.animateMove(p,d1+d2,()=>this.handleLanding(p));
+  } else {
+    p.jailTurns++;
+    if (p.jailTurns>=3) {
+      GameEngine.payMoney(p,500000,'Denda'); GameEngine.releaseFromJail(p);
+      this.renderPlayers(); this.renderLog(); this.afterTurn();
+    } else { this.afterTurn(); }
+  }
+},
+showPropertyInfo(pos) {
+  const c=GameData.board[pos], pr=GameEngine.state.properties[pos];
+  const o=pr.owner!==null?GameEngine.state.players.find(p=>p.id===pr.owner):null;
+  const b=document.getElementById('property-modal-body');
+  if (c.price) {
+    b.innerHTML=`<div class="prop-card"><div class="prop-card-header" style="background:${c.color||'#95a5a6'}">${c.name}</div>
+      <div class="prop-card-body"><div class="prop-row"><span class="lbl">Harga</span><span class="val">Rp ${c.price.toLocaleString('id-ID')}</span></div>
+      ${c.rent?c.rent.map((r,i)=>`<div class="prop-row"><span class="lbl">${i===0?'Sewa':i===5?'Hotel':'Rumah '+i}</span><span class="val">Rp ${r.toLocaleString('id-ID')}</span></div>`).join(''):''}
+      <div class="prop-row"><span class="lbl">Pemilik</span><span class="val">${o?o.avatar+' '+o.name:'Bank'}</span></div>
+      ${pr.houses>0?`<div class="prop-row"><span class="lbl">Rumah</span><span class="val">${pr.houses}</span></div>`:''}
+      ${pr.hotel?`<div class="prop-row"><span class="lbl">Hotel</span><span class="val">1</span></div>`:''}
+      </div></div>
+      <div class="modal-actions"><button class="btn btn-primary" onclick="Game.closePropertyModal()">Tutup</button></div>`;
+  } else b.innerHTML=`<h2>${c.name}</h2><div class="modal-actions"><button class="btn btn-primary" onclick="Game.closePropertyModal()">Tutup</button></div>`;
+  document.getElementById('property-modal').classList.add('active');
+},
+closePropertyModal() { document.getElementById('property-modal').classList.remove('active'); },
+closeModal() { document.getElementById('modal').classList.remove('active'); },  showMoneyPop(p, amt) {
+    const el=document.createElement('div'); el.className='money-pop';
+    el.textContent=(amt>=0?'+':'')+'Rp '+Math.abs(amt).toLocaleString('id-ID');
+    el.style.color=amt>=0?'#27ae60':'#e74c3c';
+    const b=document.getElementById('board'); const r=b.getBoundingClientRect();
+    el.style.left=(r.left+r.width/2)+'px'; el.style.top=(r.top+r.height/2)+'px';
+    document.body.appendChild(el); setTimeout(()=>el.remove(),1200);
+  },
+  endGame(w) {
+    GameEngine.state.gameOver=true; this.sfx('win'); this.saveStats(w);
+    const b=document.getElementById('modal-body');
+    b.innerHTML=w?`<div class="winner-modal"><div class="trophy">🏆</div>
+      <h1>${w.avatar} ${w.name} MENANG!</h1>
+      <p>Kekayaan: Rp ${GameEngine.calculateNetWorth(w).toLocaleString('id-ID')}</p>
+      <div class="modal-actions"><button class="btn btn-primary" onclick="Game.closeModal(); Game.showMenu();">🏠 Menu</button></div></div>`
+      :`<h2>Selesai</h2><div class="modal-actions"><button class="btn btn-primary" onclick="Game.closeModal(); Game.showMenu();">Menu</button></div>`;
+    document.getElementById('modal').classList.add('active');
+  },
+  saveStats(w) {
+    try {
+      let s=JSON.parse(localStorage.getItem('kirana_stats')||'{"games":0,"wins":0,"history":[]}');
+      s.games++; if (w && !w.isAI) s.wins++;
+      s.history.unshift({date:new Date().toLocaleString('id-ID'),winner:w?w.name:'-',rounds:GameEngine.state.currentRound});
+      if (s.history.length>20) s.history.pop();
+      localStorage.setItem('kirana_stats',JSON.stringify(s));
+    } catch(e) {}
+  },
+  saveGame() {
+    if (!GameEngine.state.started || GameEngine.state.gameOver) return;
+    try { localStorage.setItem('kirana_savedgame',JSON.stringify(GameEngine.state)); } catch(e) {}
+  },
+  hasSavedGame() { try { return !!localStorage.getItem('kirana_savedgame'); } catch(e) { return false; } },
+  continueGame() {
+    try {
+      const s=JSON.parse(localStorage.getItem('kirana_savedgame'));
+      if (!s || !s.started) { alert('Tidak ada permainan tersimpan'); return; }
+      GameEngine.state=s; GameEngine.state.players=s.players.map(p=>({...p}));
+      this.showScreen('game-screen');
+      this.renderBoard(); this.renderPlayers(); this.renderLog();
+      this.updateTurn(); this.updateDiceUI();
+    } catch(e) { alert('Gagal: '+e.message); }
+  },
+  showStats() {
+    this.sfx('click');
+    let s={games:0,wins:0,history:[]};
+    try { s={...s,...JSON.parse(localStorage.getItem('kirana_stats')||'{}')}; } catch(e) {}
+    const b=document.getElementById('modal-body');
+    b.innerHTML=`<h2>📊 Statistik</h2>
+      <div class="stat-row"><span class="stat-label">Total Permainan</span><span class="stat-value">${s.games}</span></div>
+      <div class="stat-row"><span class="stat-label">Kemenangan</span><span class="stat-value">${s.wins}</span></div>
+      <h3 style="margin-top:10px;font-size:14px">Riwayat</h3>
+      ${s.history.length?s.history.slice(0,10).map(h=>`<div class="stat-row"><span class="stat-label">${h.date}</span><span class="stat-value">${h.winner}</span></div>`).join(''):'<p style="font-size:12px;color:#999">Belum ada</p>'}
+      <div class="modal-actions"><button class="btn btn-primary" onclick="Game.closeModal()">Tutup</button></div>`;
+    document.getElementById('modal').classList.add('active');
+  },
+  showThemes() {
+    this.sfx('click');
+    const b=document.getElementById('modal-body');
+    b.innerHTML=`<h2>🎨 Pilih Tema</h2><div class="theme-grid">
+      ${GameData.themes.map(t=>`<button class="theme-btn ${this.settings.theme===t.id?'active':''}" style="background:${t.preview}" onclick="Game.setTheme('${t.id}')">${t.name}</button>`).join('')}
+      </div><div class="modal-actions"><button class="btn btn-primary" onclick="Game.closeModal()">Tutup</button></div>`;
+    document.getElementById('modal').classList.add('active');
+  },
+  setTheme(id) { this.settings.theme=id; this.saveSettings(); this.applyTheme(); this.showThemes(); },
+  showGuide() {
+    this.sfx('click');
+    const b=document.getElementById('modal-body');
+    b.innerHTML=`<h2>📖 Panduan</h2>
+      <p><b>🎯 Tujuan:</b> Jadi pemain terkaya atau buat lawan bangkrut!</p>
+      <p><b>🎲 Lempar Dadu:</b> Klik LEMPAR DADU.</p>
+      <p><b>🏠 Beli Properti:</b> Mendarat di properti kosong - beli atau lewat.</p>
+      <p><b>💰 Sewa:</b> Mendarat di properti orang lain - bayar sewa.</p>
+      <p><b>🏗 Bangun:</b> Miliki 1 kelompok warna untuk bangun rumah/hotel.</p>
+      <p><b>🚔 Penjara:</b> Bayar Rp 500.000 atau dapat double untuk keluar.</p>
+      <p><b>🏆 Menang:</b> Pemain terakhir tidak bangkrut.</p>
+      <div class="modal-actions"><button class="btn btn-primary" onclick="Game.closeModal()">Tutup</button></div>`;
+    document.getElementById('modal').classList.add('active');
+  },
+  showSettings() {
+    this.sfx('click');
+    const b=document.getElementById('modal-body');
+    b.innerHTML=`<h2>⚙ Pengaturan</h2>
+      <div class="stat-row"><span class="stat-label">Volume Suara</span>
+        <input type="range" min="0" max="1" step="0.1" value="${this.settings.soundVolume}" onchange="Game.settings.soundVolume=parseFloat(this.value);Game.saveSettings();"></div>
+      <div class="stat-row"><span class="stat-label">Suara</span>
+        <button class="btn-small" onclick="Game.toggleSound()">${this.settings.soundOn?'ON':'OFF'}</button></div>
+      <div class="modal-actions">
+        <button class="btn btn-green" onclick="Game.saveSettings();Game.closeModal();">💾 SIMPAN</button>
+        <button class="btn btn-orange" onclick="Game.resetSettings()">🔄 RESET</button>
+        <button class="btn btn-primary" onclick="Game.closeModal()">Tutup</button>
+      </div>`;
+    document.getElementById('modal').classList.add('active');
+  },
+  toggleSound() { this.settings.soundOn=!this.settings.soundOn; this.saveSettings(); this.showSettings(); },
+  resetSettings() { this.settings={...GameData.defaultSettings}; this.saveSettings(); this.applyTheme(); this.showSettings(); },
+  showAbout() {
+    this.sfx('click');
+    const b=document.getElementById('modal-body');
+    b.innerHTML=`<h2>ℹ Informasi Game</h2>
+      <p><b>Nama:</b> KIRANA main MONOPOLI</p>
+      <p><b>Dibuat oleh:</b> KIRANA CANTIK</p>
+      <p><b>Versi:</b> 1.0.0</p>
+      <p style="font-size:12px;color:#666">Game monopoli digital untuk hiburan keluarga.</p>
+      <p><b>Kritik & Saran:</b><br>WhatsApp: <b>085604987866</b></p>
+      <div class="modal-actions">
+        <button class="btn btn-green" onclick="window.open('https://wa.me/6285604987866','_blank')">📱 HUBUNGI</button>
+        <button class="btn btn-primary" onclick="Game.closeModal()">Tutup</button>
+      </div>
+      <p style="font-size:10px;color:#999;text-align:center;margin-top:10px">© 2024 KIRANA CANTIK</p>`;
+    document.getElementById('modal').classList.add('active');
+  },
+  toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(()=>{});
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{});
+    } else document.exitFullscreen().catch(()=>{});
+  }
+};
+window.addEventListener('DOMContentLoaded',()=>Game.init());
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  if (e.key==='Escape') { Game.closeModal(); Game.closePropertyModal(); }
+});
+</script>
+</body>
+</html>
